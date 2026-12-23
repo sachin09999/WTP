@@ -59,6 +59,12 @@ function syncLabelsAndPreview() {
   el("lbl-blur").textContent = v.blur;
   el("lbl-radius").textContent = v.radius;
 
+  // Keep top bar quick controls in sync
+  el("top-opacity").value = v.opacity;
+  el("top-lbl-opacity").textContent = v.opacity.toFixed(2);
+  el("top-text").value = v.text;
+  el("top-accent").value = v.accent;
+
   const frame = el("preview-frame");
   frame.width = v.w;
   frame.height = v.h;
@@ -198,6 +204,20 @@ for (const id of [
 ]) {
   el(id).addEventListener("input", syncLabelsAndPreview);
   el(id).addEventListener("change", syncLabelsAndPreview);
+}
+
+// Mirror top-bar quick controls into the sidebar inputs
+for (const [topId, sideId] of [
+  ["top-opacity", "inp-opacity"],
+  ["top-text", "inp-text"],
+  ["top-accent", "inp-accent"],
+]) {
+  const syncFromTop = () => {
+    el(sideId).value = el(topId).value;
+    syncLabelsAndPreview();
+  };
+  el(topId).addEventListener("input", syncFromTop);
+  el(topId).addEventListener("change", syncFromTop);
 }
 
 fetchWidgets();
