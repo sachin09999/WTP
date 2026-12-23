@@ -220,11 +220,19 @@ function render(snap) {
             ${iconHead("vibration", "Vibration")}
             <span class="w-badge ${s ? "on" : ""}">${s ? "LIVE" : "--"}</span>
           </div>
-          <div class="w-grid-2">
-            <div class="w-stat"><span>Velocity</span><strong>${s ? fmt(s.velocity, 2) : "--"}</strong></div>
-            <div class="w-stat"><span>Accel</span><strong>${s ? fmt(s.acceleration, 2) : "--"}</strong></div>
-            <div class="w-stat"><span>Disp</span><strong>${s ? fmt(s.displacement, 2) : "--"}</strong></div>
-            <div class="w-stat"><span>Freq</span><strong>${s ? fmt(s.frequency, 2) : "--"}</strong></div>
+          <div class="w-tank-rows">
+            <div class="w-tank-line">
+              <span class="lbl">Acceleration</span>
+              <span class="val">${s ? fmt(s.acceleration, 2) : "--"}</span>
+            </div>
+            <div class="w-tank-line">
+              <span class="lbl">Velocity</span>
+              <span class="val">${s ? fmt(s.velocity, 2) : "--"}</span>
+            </div>
+            <div class="w-tank-line">
+              <span class="lbl">Displacement</span>
+              <span class="val">${s ? fmt(s.displacement, 2) : "--"}</span>
+            </div>
           </div>
         </div>
       `;
