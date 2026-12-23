@@ -223,15 +223,15 @@ function render(snap) {
           <div class="w-tank-rows">
             <div class="w-tank-line">
               <span class="lbl">Acceleration</span>
-              <span class="val">${s ? fmt(s.acceleration, 2) : "--"}</span>
+              <span class="val">${s ? `${fmt(s.acceleration, 2)}<small>m/s²</small>` : "--"}</span>
             </div>
             <div class="w-tank-line">
               <span class="lbl">Velocity</span>
-              <span class="val">${s ? fmt(s.velocity, 2) : "--"}</span>
+              <span class="val">${s ? `${fmt(s.velocity, 2)}<small>mm/s</small>` : "--"}</span>
             </div>
             <div class="w-tank-line">
               <span class="lbl">Displacement</span>
-              <span class="val">${s ? fmt(s.displacement, 2) : "--"}</span>
+              <span class="val">${s ? `${fmt(s.displacement, 2)}<small>µm</small>` : "--"}</span>
             </div>
           </div>
         </div>
