@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WTP Widget Editor</title>
+  <link rel="stylesheet" href="/static/editor.css" />
+</head>
+<body>
+  <div class="editor-app">
+    <aside class="sidebar">
+      <div class="sidebar-head">
+        <h2>Widget Editor</h2>
+        <a href="/" class="back-link">← Hub</a>
+      </div>
+      <div id="widget-list" class="widget-list"></div>
+    </aside>
+
+    <main class="stage-pane">
+      <div class="stage-bar">
+        <div>
+          <strong id="selected-label">Select a widget</strong>
+          <span id="selected-path" class="path-tag">/widget/tank1</span>
+        </div>
+        <div class="bar-actions">
+          <button class="chip active" id="bg-scene" onclick="setBg('scene')">Scene</button>
+          <button class="chip" id="bg-check" onclick="setBg('check')">Grid</button>
+          <button class="chip" id="bg-dark" onclick="setBg('dark')">Dark</button>
+        </div>
+      </div>
+
+      <div class="preview-canvas" id="preview-canvas">
+        <div class="preview-frame-wrap" id="frame-wrap">
+          <iframe id="preview-frame" src="/widget/tank1" allowtransparency="true"></iframe>
+          <div class="size-badge" id="size-badge">280 × 148</div>
+        </div>
+      </div>
+
+      <div class="export-bar">
+        <code id="iframe-code"></code>
+        <button class="btn" onclick="copyUrl()">Copy URL</button>
+        <button class="btn" onclick="copyIframe()">Copy iframe</button>
+        <a class="btn" id="open-link" href="/widget/tank1" target="_blank">Open ↗</a>
+      </div>
+    </main>
+
+    <section class="controls-pane">
+      <h3>Size & Layout</h3>
+      <label class="field">
+        <span>Width (px) <strong id="lbl-w">280</strong></span>
+        <input type="range" id="inp-w" min="150" max="620" step="2" />
+      </label>
+      <label class="field">
+        <span>Height (px) <strong id="lbl-h">148</strong></span>
+        <input type="range" id="inp-h" min="48" max="420" step="2" />
+      </label>
+      <label class="field">
+        <span>Text Scale <strong id="lbl-scale">1.00×</strong></span>
+        <input type="range" id="inp-scale" min="0.7" max="1.8" step="0.05" />
+      </label>
+
+      <h3>Glass & Style</h3>
+      <label class="field">
+        <span>Background Opacity <strong id="lbl-opacity">0.44</strong></span>
+        <input type="range" id="inp-opacity" min="0" max="0.95" step="0.02" />
+      </label>
+      <label class="field">
+        <span>Blur (px) <strong id="lbl-blur">14</strong></span>
+        <input type="range" id="inp-blur" min="0" max="28" step="1" />
+      </label>
+      <label class="field">
+        <span>Corner Radius (px) <strong id="lbl-radius">16</strong></span>
+        <input type="range" id="inp-radius" min="0" max="32" step="1" />
+      </label>
+
+      <div class="color-row">
+        <label class="field">
+          <span>Accent Color</span>
+          <input type="color" id="inp-accent" value="#38bdf8" />
+        </label>
+        <label class="field">
+          <span>Text Color</span>
+          <input type="color" id="inp-text" value="#f8fafc" />
+        </label>
+      </div>
+
+      <h3>Content</h3>
+      <label class="field">
+        <span>Custom Title (optional)</span>
+        <input type="text" id="inp-title" placeholder="Default widget title" />
+      </label>
+      <label class="check-field">
+        <input type="checkbox" id="inp-showIcon" checked />
+        <span>Show icon</span>
+      </label>
+      <label class="check-field">
+        <input type="checkbox" id="inp-showBadge" checked />
+        <span>Show status badge</span>
+      </label>
+
+      <div class="save-actions">
+        <button class="btn primary" onclick="saveCurrent()">Save Widget</button>
+        <button class="btn" onclick="applyAll()">Apply Style to All</button>
+        <button class="btn danger" onclick="resetCurrent()">Reset Default</button>
+      </div>
+    </section>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <script src="/static/editor.js"></script>
+</body>
+</html>
+

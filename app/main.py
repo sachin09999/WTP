@@ -1,0 +1,250 @@
+import asyncio
+import json
+import logging
+from contextlib import asynccontextmanager
+from pathlib import Path
+from typing import Any, Optional
+
+from fastapi import FastAPI, HTTPException, WebSocket, WebSocketDisconnect
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel
+
+from app.config import settings
+from app.mqtt_service import WTPMqttService
+
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
+)
+
+STATIC_DIR = Path(__file__).parent / "static"
+DATA_DIR = Path(__file__).parent.parent / "data"
+STYLES_FILE = DATA_DIR / "widget_styles.json"
+mqtt_service = WTPMqttService(settings)
+ws_clients: set[WebSocket] = set()
+
+
+def _load_styles() -> dict[str, dict[str, Any]]:
+    try:
+        if STYLES_FILE.exists():
+            data = json.loads(STYLES_FILE.read_text(encoding="utf-8"))
+            if isinstance(data, dict):
+                return data
+    except Exception as exc:
+        logging.warning("Failed to load widget styles: %s", exc)
+    return {}
+
+
+def _save_styles(styles: dict[str, dict[str, Any]]) -> None:
+    DATA_DIR.mkdir(parents=True, exist_ok=True)
+    STYLES_FILE.write_text(json.dumps(styles, indent=2), encoding="utf-8")
+
+
+async def _broadcast(snapshot: dict) -> None:
+    if not ws_clients:
+        return
+    dead: list[WebSocket] = []
+    for ws in list(ws_clients):
+        try:
+            await ws.send_json(snapshot)
+        except Exception:
+            dead.append(ws)
+    for ws in dead:
+        ws_clients.discard(ws)
+
+
+def _on_mqtt_update(snapshot: dict) -> None:
+    if ws_clients:
+        asyncio.create_task(_broadcast(snapshot))
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    loop = asyncio.get_running_loop()
+    mqtt_service.set_event_loop(loop)
+    mqtt_service.add_listener(_on_mqtt_update)
+    mqtt_service.start()
+    yield
+    mqtt_service.remove_listener(_on_mqtt_update)
+    mqtt_service.stop()
+
+
+app = FastAPI(title=settings.site_name, lifespan=lifespan)
+app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
+
+
+class ControlRequest(BaseModel):
+    state: Any
+
+
+ALLOWED_WIDGETS = [
+    {"id": "motor1", "group": "Controls", "label": "Pump 1 (Tank 1 → 2)", "w": 260, "h": 128},
+    {"id": "motor2", "group": "Controls", "label": "Pump 2 (Tank 3 → 4)", "w": 260, "h": 128},
+    {"id": "agitator", "group": "Controls", "label": "Agitator 1", "w": 260, "h": 128},
+    {"id": "motor3", "group": "Controls", "label": "Dosing Pump", "w": 260, "h": 128, "flag": "enable_motor3"},
+    {"id": "valve", "group": "Controls", "label": "Sludge Pump", "w": 260, "h": 128, "flag": "enable_valve"},
+    {"id": "tank1", "group": "Tanks", "label": "Tank 1 Level", "w": 280, "h": 148},
+    {"id": "tank2", "group": "Tanks", "label": "Tank 2 Level", "w": 280, "h": 148},
+    {"id": "tank3", "group": "Tanks", "label": "Tank 3 Level", "w": 280, "h": 148},
+    {"id": "tank4", "group": "Tanks", "label": "Tank 4 Level", "w": 280, "h": 148},
+    {"id": "ph1", "group": "Water Quality", "label": "pH 1", "w": 220, "h": 120},
+    {"id": "ph2", "group": "Water Quality", "label": "pH 2", "w": 220, "h": 120},
+    {"id": "ph3", "group": "Water Quality", "label": "pH 3", "w": 220, "h": 120, "flag": "enable_ph3"},
+    {"id": "turbidity1", "group": "Water Quality", "label": "Turbidity Tank 1", "w": 230, "h": 120},
+    {"id": "turbidity2", "group": "Water Quality", "label": "Turbidity Tank 2", "w": 230, "h": 120},
+    {"id": "turbidity3", "group": "Water Quality", "label": "Turbidity Tank 3", "w": 230, "h": 120, "flag": "enable_turbidity3"},
+    {"id": "flow", "group": "Process", "label": "Flow Rate", "w": 250, "h": 120},
+    {"id": "pressure", "group": "Process", "label": "Pressure", "w": 250, "h": 130},
+    {"id": "vibration", "group": "Health", "label": "Vibration", "w": 270, "h": 168},
+    {"id": "status", "group": "System", "label": "Connection Status", "w": 380, "h": 54},
+]
+WIDGET_IDS = {w["id"] for w in ALLOWED_WIDGETS}
+
+
+def _active_widgets() -> list[dict]:
+    cfg = settings.public_dict()
+    styles = _load_styles()
+    result = []
+    for w in ALLOWED_WIDGETS:
+        flag = w.get("flag")
+        if flag and not cfg.get(flag, False):
+            continue
+        custom = styles.get(w["id"], {})
+        result.append(
+            {
+                **w,
+                "w": int(custom.get("w", w["w"])),
+                "h": int(custom.get("h", w["h"])),
+                "style": custom,
+                "path": f"/widget/{w['id']}",
+            }
+        )
+    return result
+
+
+class WidgetStylePayload(BaseModel):
+    w: Optional[int] = None
+    h: Optional[int] = None
+    scale: Optional[float] = None
+    opacity: Optional[float] = None
+    blur: Optional[int] = None
+    radius: Optional[int] = None
+    accent: Optional[str] = None
+    text: Optional[str] = None
+    title: Optional[str] = None
+    showIcon: Optional[bool] = None
+    showBadge: Optional[bool] = None
+
+
+@app.get("/")
+async def index():
+    return FileResponse(STATIC_DIR / "index.html")
+
+
+@app.get("/editor")
+async def editor_page():
+    return FileResponse(STATIC_DIR / "editor.html")
+
+
+@app.get("/widget/{widget_name}")
+async def widget_page(widget_name: str):
+    if widget_name not in WIDGET_IDS:
+        raise HTTPException(status_code=404, detail=f"Unknown widget: {widget_name}")
+    return FileResponse(STATIC_DIR / "widget.html")
+
+
+@app.get("/api/widgets")
+async def list_widgets():
+    return {"site_id": settings.site_id, "site_name": settings.site_name, "widgets": _active_widgets()}
+
+
+@app.get("/api/widget-styles")
+async def get_widget_styles():
+    return _load_styles()
+
+
+@app.put("/api/widget-styles/{widget_id}")
+async def update_widget_style(widget_id: str, payload: WidgetStylePayload):
+    if widget_id not in WIDGET_IDS:
+        raise HTTPException(status_code=404, detail=f"Unknown widget: {widget_id}")
+    styles = _load_styles()
+    clean = {k: v for k, v in payload.model_dump().items() if v is not None}
+    styles[widget_id] = clean
+    _save_styles(styles)
+    return {"ok": True, "widget_id": widget_id, "style": clean}
+
+
+@app.post("/api/widget-styles/apply-all")
+async def apply_style_to_all(payload: WidgetStylePayload):
+    styles = _load_styles()
+    # Apply only visual style properties to all widgets, preserving each widget's size & custom title.
+    shared_keys = ("scale", "opacity", "blur", "radius", "accent", "text", "showIcon", "showBadge")
+    shared = {k: v for k, v in payload.model_dump().items() if k in shared_keys and v is not None}
+    for wid in WIDGET_IDS:
+        existing = styles.get(wid, {})
+        styles[wid] = {**existing, **shared}
+    _save_styles(styles)
+    return {"ok": True, "applied": shared}
+
+
+@app.delete("/api/widget-styles/{widget_id}")
+async def reset_widget_style(widget_id: str):
+    if widget_id not in WIDGET_IDS:
+        raise HTTPException(status_code=404, detail=f"Unknown widget: {widget_id}")
+    styles = _load_styles()
+    styles.pop(widget_id, None)
+    _save_styles(styles)
+    return {"ok": True, "widget_id": widget_id}
+
+
+@app.get("/api/health")
+async def health():
+    snap = mqtt_service.snapshot()
+    return {
+        "status": "ok",
+        "site_id": settings.site_id,
+        "mqtt_connected": snap["mqtt"]["connected"],
+        "sources": snap["health"],
+    }
+
+
+@app.get("/api/config")
+async def get_config():
+    return settings.public_dict()
+
+
+@app.get("/api/state")
+async def get_state():
+    return mqtt_service.snapshot()
+
+
+@app.post("/api/control/{target}")
+async def control(target: str, req: ControlRequest):
+    try:
+        result = mqtt_service.publish_control(target, req.state)
+        return {"ok": True, **result}
+    except PermissionError as exc:
+        raise HTTPException(status_code=403, detail=str(exc))
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=str(exc))
+
+
+@app.websocket("/ws")
+async def websocket_endpoint(ws: WebSocket):
+    await ws.accept()
+    ws_clients.add(ws)
+    try:
+        await ws.send_json(mqtt_service.snapshot())
+        while True:
+            # Keep connection alive; ignore client pings or send fresh snapshot
+            msg = await ws.receive_text()
+            if msg == "ping":
+                await ws.send_json(mqtt_service.snapshot())
+    except WebSocketDisconnect:
+        pass
+    finally:
+        ws_clients.discard(ws)
+

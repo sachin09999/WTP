@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WTP Transparent Widgets Hub</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <div class="hub-shell">
+    <header class="hub-header">
+      <div>
+        <h1 id="site-name">WTP Transparent Widgets</h1>
+        <p class="subtitle" id="site-meta">Loading widgets...</p>
+      </div>
+      <div class="hub-actions">
+        <a class="toggle-btn active" href="/editor" style="text-decoration:none;">Edit Widgets</a>
+        <button class="toggle-btn active" id="btn-bg-scene" onclick="setBackdrop('scene')">Scene BG</button>
+        <button class="toggle-btn" id="btn-bg-check" onclick="setBackdrop('check')">Transparency Grid</button>
+        <button class="toggle-btn" id="btn-bg-dark" onclick="setBackdrop('dark')">Dark BG</button>
+      </div>
+    </header>
+
+    <div id="groups-container"></div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <script src="/static/app.js"></script>
+</body>
+</html>
