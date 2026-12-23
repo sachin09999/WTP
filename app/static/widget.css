@@ -6,7 +6,7 @@
   --glass-border: rgba(255, 255, 255, 0.18);
   --glass-highlight: rgba(255, 255, 255, 0.08);
   --text: #f8fafc;
-  --muted: color-mix(in srgb, var(--text) 90%, transparent);
+  --muted: var(--text);
   --accent: #38bdf8;
   --scale: 1;
   --ok: #4ade80;
