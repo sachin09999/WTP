@@ -5,7 +5,6 @@ if (params.get("bg") === "dark") {
 
 const widgetId = decodeURIComponent(location.pathname.split("/").filter(Boolean).pop() || "");
 const root = document.getElementById("widget-root");
-let lastFeedback = { text: "", err: false };
 let lastSnap = null;
 let widgetStyle = {};
 
@@ -84,14 +83,8 @@ async function sendCtrl(target, state) {
     });
     const data = await res.json();
     if (!res.ok) throw new Error(data.detail || "Failed");
-    lastFeedback = { text: `Sent: ${JSON.stringify(data.payload)}`, err: false };
   } catch (e) {
-    lastFeedback = { text: e.message, err: true };
-  }
-  const fb = document.getElementById("w-feedback");
-  if (fb) {
-    fb.textContent = lastFeedback.text;
-    fb.className = `w-feedback${lastFeedback.err ? " err" : ""}`;
+    console.error("Control failed:", e.message);
   }
 }
 
@@ -108,7 +101,6 @@ function renderControl(iconKey, title, target, badgeHtml, onLabel, onVal, offLab
         <button class="w-btn on" onclick="sendCtrl('${target}', ${onArg})">${onLabel}</button>
         <button class="w-btn off" onclick="sendCtrl('${target}', ${offArg})">${offLabel}</button>
       </div>
-      <div id="w-feedback" class="w-feedback${lastFeedback.err ? " err" : ""}">${lastFeedback.text}</div>
     </div>
   `;
 }
