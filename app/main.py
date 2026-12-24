@@ -79,23 +79,23 @@ class ControlRequest(BaseModel):
 
 
 ALLOWED_WIDGETS = [
-    {"id": "motor1", "group": "Controls", "label": "Pump 1 (Tank 1 → 2)", "w": 260, "h": 128},
-    {"id": "motor2", "group": "Controls", "label": "Pump 2 (Tank 3 → 4)", "w": 260, "h": 128},
-    {"id": "agitator", "group": "Controls", "label": "Agitator 1", "w": 260, "h": 128},
-    {"id": "motor3", "group": "Controls", "label": "Dosing Pump", "w": 260, "h": 128, "flag": "enable_motor3"},
-    {"id": "valve", "group": "Controls", "label": "Sludge Pump", "w": 260, "h": 128, "flag": "enable_valve"},
+    {"id": "motor1", "group": "Controls", "label": "Pump 1 (Tank 1 → 2)", "w": 320, "h": 88},
+    {"id": "motor2", "group": "Controls", "label": "Pump 2 (Tank 3 → 4)", "w": 320, "h": 88},
+    {"id": "agitator", "group": "Controls", "label": "Agitator 1", "w": 320, "h": 88},
+    {"id": "motor3", "group": "Controls", "label": "Alum Pump", "w": 320, "h": 88, "flag": "enable_motor3"},
+    {"id": "valve", "group": "Controls", "label": "Sludge Pump", "w": 320, "h": 88, "flag": "enable_valve"},
     {"id": "tank1", "group": "Tanks", "label": "Tank 1 Level", "w": 280, "h": 148},
     {"id": "tank2", "group": "Tanks", "label": "Tank 2 Level", "w": 280, "h": 148},
     {"id": "tank3", "group": "Tanks", "label": "Tank 3 Level", "w": 280, "h": 148},
     {"id": "tank4", "group": "Tanks", "label": "Tank 4 Level", "w": 280, "h": 148},
-    {"id": "ph1", "group": "Water Quality", "label": "pH 1", "w": 220, "h": 120},
-    {"id": "ph2", "group": "Water Quality", "label": "pH 2", "w": 220, "h": 120},
-    {"id": "ph3", "group": "Water Quality", "label": "pH 3", "w": 220, "h": 120, "flag": "enable_ph3"},
-    {"id": "turbidity1", "group": "Water Quality", "label": "Turbidity Tank 1", "w": 230, "h": 120},
-    {"id": "turbidity2", "group": "Water Quality", "label": "Turbidity Tank 2", "w": 230, "h": 120},
-    {"id": "turbidity3", "group": "Water Quality", "label": "Turbidity Tank 3", "w": 230, "h": 120, "flag": "enable_turbidity3"},
-    {"id": "flow", "group": "Process", "label": "Flow Rate", "w": 250, "h": 120},
-    {"id": "pressure", "group": "Process", "label": "Pressure", "w": 250, "h": 130},
+    {"id": "ph1", "group": "Water Quality", "label": "pH 1", "w": 250, "h": 80},
+    {"id": "ph2", "group": "Water Quality", "label": "pH 2", "w": 250, "h": 80},
+    {"id": "ph3", "group": "Water Quality", "label": "pH 3", "w": 250, "h": 80, "flag": "enable_ph3"},
+    {"id": "turbidity1", "group": "Water Quality", "label": "Turbidity Tank 1", "w": 360, "h": 80},
+    {"id": "turbidity2", "group": "Water Quality", "label": "Turbidity Tank 2", "w": 360, "h": 80},
+    {"id": "turbidity3", "group": "Water Quality", "label": "Turbidity Tank 3", "w": 360, "h": 80, "flag": "enable_turbidity3"},
+    {"id": "flow", "group": "Process", "label": "Flow Rate", "w": 320, "h": 80},
+    {"id": "pressure", "group": "Process", "label": "Pressure", "w": 340, "h": 80},
     {"id": "vibration", "group": "Health", "label": "Vibration", "w": 270, "h": 168},
     {"id": "status", "group": "System", "label": "Connection Status", "w": 380, "h": 54},
 ]
@@ -137,21 +137,24 @@ class WidgetStylePayload(BaseModel):
     showBadge: Optional[bool] = None
 
 
+NO_CACHE_HEADERS = {"Cache-Control": "no-store"}
+
+
 @app.get("/")
 async def index():
-    return FileResponse(STATIC_DIR / "index.html")
+    return FileResponse(STATIC_DIR / "index.html", headers=NO_CACHE_HEADERS)
 
 
 @app.get("/editor")
 async def editor_page():
-    return FileResponse(STATIC_DIR / "editor.html")
+    return FileResponse(STATIC_DIR / "editor.html", headers=NO_CACHE_HEADERS)
 
 
 @app.get("/widget/{widget_name}")
 async def widget_page(widget_name: str):
     if widget_name not in WIDGET_IDS:
         raise HTTPException(status_code=404, detail=f"Unknown widget: {widget_name}")
-    return FileResponse(STATIC_DIR / "widget.html")
+    return FileResponse(STATIC_DIR / "widget.html", headers=NO_CACHE_HEADERS)
 
 
 @app.get("/api/widgets")

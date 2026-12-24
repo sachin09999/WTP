@@ -9,9 +9,9 @@ let lastSnap = null;
 let widgetStyle = {};
 
 const ICONS = {
-  motor: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>`,
-  agitator: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v14"/><path d="M7 18c0-2 2.2-3 5-3s5 1 5 3-2.2 3-5 3-5-1-5-3z"/><path d="M5 6h14"/></svg>`,
-  valve: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v6"/><path d="M8 4h8"/><path d="M4 10l8 4-8 4V10z"/><path d="M20 10l-8 4 8 4V10z"/></svg>`,
+  motor: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 10h2v7H5z"/><path d="M7 11h10a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2H7"/><path d="M10 11v6M13 11v6M16 11v6"/><path d="M11 8h4v3h-4z"/><path d="M12 6h2v2h-2z"/><path d="M9 17l-1 3h10l-1-3"/></svg>`,
+  agitator: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v13"/><path d="M8 3h8"/><path d="M6 18c0-1.6 2.7-2.8 6-2.8s6 1.2 6 2.8-2.7 2.8-6 2.8-6-1.2-6-2.8z"/><path d="M4 9h16"/></svg>`,
+  valve: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v6"/><path d="M8 4h8"/><path d="M4 10l8 4-8 4V10z"/><path d="M20 10l-8 4 8 4V10z"/></svg>`,
   tank: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 10h8M8 15h8"/></svg>`,
   ph: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2v6l-5.2 9.4A2 2 0 0 0 6.5 20h11a2 2 0 0 0 1.7-2.6L14 8V2"/><path d="M8.5 2h7"/><path d="M7 15h10"/></svg>`,
   turbidity: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.7l5.7 5.7a8 8 0 1 1-11.4 0z"/><path d="M8.5 14.5h7"/><path d="M10 17.5h4"/></svg>`,
@@ -88,19 +88,47 @@ async function sendCtrl(target, state) {
   }
 }
 
-function renderControl(iconKey, title, target, badgeHtml, onLabel, onVal, offLabel, offVal) {
-  const onArg = typeof onVal === "string" ? `'${onVal}'` : onVal;
-  const offArg = typeof offVal === "string" ? `'${offVal}'` : offVal;
+function renderControl(iconKey, title, subtitle, target, stateVal, onLabel, onVal, offLabel, offVal, mode = "bool") {
+  let isOn = false;
+  let isOff = false;
+  let isIdle = false;
+
+  if (mode === "valve") {
+    const v = stateVal ? String(stateVal).toLowerCase() : "";
+    isOn = v === "open";
+    isOff = v === "close" || v === "closed";
+    isIdle = !!v && !isOn && !isOff;
+  } else if (stateVal !== null && stateVal !== undefined) {
+    isOn = Boolean(stateVal);
+    isOff = !isOn;
+  }
+
+  const nextVal = isOn ? offVal : onVal;
+  const nextArg = typeof nextVal === "string" ? `'${nextVal}'` : nextVal;
+  const cardState = isOn ? "is-on" : isOff ? "is-off" : isIdle ? "is-idle" : "";
+  const displayTitle = widgetStyle.title ? widgetStyle.title : title;
+  const svg = ICONS[iconKey] || "";
+  const stateLabel = isOn ? onLabel : isOff ? offLabel : isIdle ? String(stateVal).toUpperCase() : "OFF";
+
   return `
-    <div class="w-card">
-      <div class="w-head">
-        ${iconHead(iconKey, title)}
-        ${badgeHtml}
+    <div class="w-card ctrl-card ${cardState}">
+      <div class="w-ctrl-left">
+        <span class="w-ctrl-icon">${svg}</span>
+        <div class="w-ctrl-text">
+          <span class="w-ctrl-title">${displayTitle}</span>
+          <span class="w-ctrl-sub">${subtitle}</span>
+        </div>
       </div>
-      <div class="w-btns">
-        <button class="w-btn on" onclick="sendCtrl('${target}', ${onArg})">${onLabel}</button>
-        <button class="w-btn off" onclick="sendCtrl('${target}', ${offArg})">${offLabel}</button>
-      </div>
+      <button
+        class="w-pill-toggle ${cardState}"
+        role="switch"
+        aria-checked="${isOn}"
+        aria-label="Toggle ${displayTitle}"
+        onclick="sendCtrl('${target}', ${nextArg})"
+      >
+        <span class="w-pill-knob"></span>
+        <span class="w-pill-text">${stateLabel}</span>
+      </button>
     </div>
   `;
 }
@@ -114,6 +142,20 @@ function renderMetric(iconKey, title, valueHtml, sub = "", badgeHtml = "") {
       </div>
       <div class="w-value">${valueHtml}</div>
       ${sub ? `<div class="w-sub">${sub}</div>` : ""}
+    </div>
+  `;
+}
+
+function renderMetricRow(iconKey, defaultTitle, valueHtml) {
+  const title = widgetStyle.title ? widgetStyle.title : defaultTitle;
+  const svg = ICONS[iconKey] || "";
+  return `
+    <div class="w-card metric-row-card">
+      <div class="w-metric-left">
+        <span class="w-metric-icon">${svg}</span>
+        <span class="w-metric-label">${title}</span>
+      </div>
+      <div class="w-metric-val">${valueHtml}</div>
     </div>
   `;
 }
@@ -138,11 +180,11 @@ function renderTank(num, s) {
       </div>
       <div class="w-tank-rows">
         <div class="w-tank-line">
-          <span class="lbl">Filled</span>
+          <span class="lbl">Tank Filled</span>
           <span class="val">${water !== null && water !== undefined ? `${fmt(water, 1)}<small>mm</small>` : "--"}</span>
         </div>
         <div class="w-tank-line">
-          <span class="lbl">Capacity</span>
+          <span class="lbl">Total Capacity</span>
           <span class="val">${cap !== null && cap !== undefined ? `${fmt(cap, 0)}<small>mm</small>` : "--"}</span>
         </div>
       </div>
@@ -159,19 +201,19 @@ function render(snap) {
   let html = "";
   switch (widgetId) {
     case "motor1":
-      html = renderControl("motor", "Pump 1", "motor1", boolBadge(c ? c.motor1 : s?.motor1), "ON", true, "OFF", false);
+      html = renderControl("motor", "Pump 1", "TANK 1 → 2", "motor1", c ? c.motor1 : s?.motor1, "ON", true, "OFF", false);
       break;
     case "motor2":
-      html = renderControl("motor", "Pump 2", "motor2", boolBadge(c ? c.motor2 : s?.motor2), "ON", true, "OFF", false);
+      html = renderControl("motor", "Pump 2", "TANK 3 → 4", "motor2", c ? c.motor2 : s?.motor2, "ON", true, "OFF", false);
       break;
     case "motor3":
-      html = renderControl("motor", "Dosing Pump", "motor3", boolBadge(c?.motor3), "ON", true, "OFF", false);
+      html = renderControl("motor", "Alum Pump", "DOSING", "motor3", c?.motor3, "ON", true, "OFF", false);
       break;
     case "agitator":
-      html = renderControl("agitator", "Agitator 1", "agitator", boolBadge(a?.motor), "ON", true, "OFF", false);
+      html = renderControl("agitator", "Agitator 1", "MIXING", "agitator", a?.motor, "ON", true, "OFF", false);
       break;
     case "valve":
-      html = renderControl("valve", "Sludge Pump", "valve", valveBadge(c?.valve), "OPEN", "open", "CLOSE", "close");
+      html = renderControl("valve", "Sludge Pump", "DISCHARGE", "valve", c?.valve, "ON", "open", "OFF", "close", "valve");
       break;
     case "tank1":
     case "tank2":
@@ -180,37 +222,30 @@ function render(snap) {
       html = renderTank(Number(widgetId.replace("tank", "")), s);
       break;
     case "ph1":
-      html = renderMetric("ph", "pH 1", `${s ? fmt(s.ph1, 2) : "--"}<small>pH</small>`);
+      html = renderMetricRow("ph", "pH", `${s ? fmt(s.ph1, 2) : "--"}<small>pH</small>`);
       break;
     case "ph2":
-      html = renderMetric("ph", "pH 2", `${s ? fmt(s.ph2, 2) : "--"}<small>pH</small>`);
+      html = renderMetricRow("ph", "pH", `${s ? fmt(s.ph2, 2) : "--"}<small>pH</small>`);
       break;
     case "ph3":
-      html = renderMetric("ph", "pH 3", `${s ? fmt(s.ph3, 2) : "--"}<small>pH</small>`);
+      html = renderMetricRow("ph", "pH", `${s ? fmt(s.ph3, 2) : "--"}<small>pH</small>`);
       break;
     case "turbidity1":
-      html = renderMetric("turbidity", "Turbidity T1", `${s ? fmt(s.turbidity_tank1, 1) : "--"}<small>NTU</small>`);
+      html = renderMetricRow("turbidity", "Turbidity", `${s ? fmt(s.turbidity_tank1, 1) : "--"}<small>NTU</small>`);
       break;
     case "turbidity2":
-      html = renderMetric("turbidity", "Turbidity T2", `${s ? fmt(s.turbidity_tank2, 1) : "--"}<small>NTU</small>`);
+      html = renderMetricRow("turbidity", "Turbidity", `${s ? fmt(s.turbidity_tank2, 1) : "--"}<small>NTU</small>`);
       break;
     case "turbidity3":
-      html = renderMetric("turbidity", "Turbidity T3", `${s ? fmt(s.turbidity_tank3, 1) : "--"}<small>NTU</small>`);
+      html = renderMetricRow("turbidity", "Turbidity", `${s ? fmt(s.turbidity_tank3, 1) : "--"}<small>NTU</small>`);
       break;
     case "flow": {
       const flow = a?.flow_rate_lpm ?? s?.flow_rate_lpm;
-      html = renderMetric("flow", "Flow Rate", `${fmt(flow, 2)}<small>L/min</small>`, "", boolBadge(a?.motor));
+      html = renderMetricRow("flow", "Flow", `${fmt(flow, 2)}<small>L/min</small>`);
       break;
     }
     case "pressure": {
-      const badge = s?.pressure_source === "flow_based_demo_estimate" ? `<span class="w-badge idle">EST</span>` : "";
-      html = renderMetric(
-        "pressure",
-        "Pressure",
-        `${s ? fmt(s.pressure_bar, 2) : "--"}<small>bar</small>`,
-        "",
-        badge
-      );
+      html = renderMetricRow("pressure", "Pressure", `${s ? fmt(s.pressure_bar, 2) : "--"}<small>bar</small>`);
       break;
     }
     case "vibration":
