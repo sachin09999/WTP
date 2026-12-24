@@ -15,3 +15,17 @@ services:
       timeout: 5s
       retries: 3
 
+  # Auto-starting Saudi Modbus sensor collector (runs on boot with restart: unless-stopped).
+  # Enable on Saudi mini PC with: sudo docker compose --profile saudi-collector up -d --build
+  wtp-collector:
+    build: ./collector
+    container_name: wtp_saudi_collector
+    restart: unless-stopped
+    privileged: true
+    env_file:
+      - .env
+    volumes:
+      - /dev:/dev
+    profiles:
+      - saudi-collector
+

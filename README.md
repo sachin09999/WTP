@@ -9,18 +9,26 @@ Single codebase for **both Saudi WTP and Wafi (UAE) WTP**. Deploy the exact same
 
 ## Quick Start
 
-### On Saudi WTP mini PC
+### On Saudi WTP mini PC (Dashboard + Auto-Start Sensor Collector on Boot)
 ```bash
 cp .env.saudi .env
 # Edit MQTT_PASSWORD in .env
-docker compose up -d --build
+sudo systemctl enable docker
+sudo docker compose --profile saudi-collector up -d --build
+```
+Both `wtp_dashboard` and `wtp_saudi_collector` use `restart: unless-stopped`, so they start automatically every time the mini PC boots and restart automatically if a process crashes.
+
+View live sensor logs anytime:
+```bash
+sudo docker logs -f wtp_saudi_collector
 ```
 
 ### On Wafi (UAE) mini PC
 ```bash
 cp .env.uae .env
 # Edit MQTT_PASSWORD in .env
-docker compose up -d --build
+sudo systemctl enable docker
+sudo docker compose up -d --build
 ```
 
 Open `http://<mini-pc-ip>:8080`.
