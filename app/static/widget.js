@@ -160,6 +160,13 @@ function renderMetricRow(iconKey, defaultTitle, valueHtml) {
   `;
 }
 
+const TANK_NAMES = {
+  1: "Raw Water Tank",
+  2: "Coagulation Tank",
+  3: "Filtered Water Tank",
+  4: "Supply Tank",
+};
+
 function renderTank(num, s) {
   const key = `tank${num}`;
   const water = s ? s[`${key}_water_filled_mm`] : null;
@@ -175,7 +182,7 @@ function renderTank(num, s) {
   return `
     <div class="w-card">
       <div class="w-head">
-        ${iconHead("tank", `Tank ${num}`)}
+        ${iconHead("tank", TANK_NAMES[num] || `Tank ${num}`)}
         ${badge}
       </div>
       <div class="w-tank-rows">
