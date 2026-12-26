@@ -171,19 +171,11 @@ function renderTank(num, s) {
   const key = `tank${num}`;
   const water = s ? s[`${key}_water_filled_mm`] : null;
   const cap = s ? s[`${key}_capacity_mm`] : null;
-  const ok = s ? s[`${key}_sensor_ok`] : undefined;
-  const badge =
-    ok === false
-      ? `<span class="w-badge off">ERR</span>`
-      : ok === true
-      ? `<span class="w-badge on">OK</span>`
-      : `<span class="w-badge">${s ? "LIVE" : "--"}</span>`;
 
   return `
     <div class="w-card">
       <div class="w-head">
         ${iconHead("tank", TANK_NAMES[num] || `Tank ${num}`)}
-        ${badge}
       </div>
       <div class="w-tank-rows">
         <div class="w-tank-line">
