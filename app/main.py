@@ -157,6 +157,8 @@ class WidgetStylePayload(BaseModel):
     w: Optional[int] = None
     h: Optional[int] = None
     scale: Optional[float] = None
+    titleScale: Optional[float] = None
+    unitScale: Optional[float] = None
     opacity: Optional[float] = None
     blur: Optional[int] = None
     radius: Optional[int] = None
@@ -212,7 +214,7 @@ async def update_widget_style(widget_id: str, payload: WidgetStylePayload):
 async def apply_style_to_all(payload: WidgetStylePayload):
     styles = _load_styles()
     # Apply only visual style properties to all widgets, preserving each widget's size & custom title.
-    shared_keys = ("scale", "opacity", "blur", "radius", "accent", "text", "showIcon", "showBadge")
+    shared_keys = ("scale", "titleScale", "unitScale", "opacity", "blur", "radius", "accent", "text", "showIcon", "showBadge")
     shared = {k: v for k, v in payload.model_dump().items() if k in shared_keys and v is not None}
     for wid in WIDGET_IDS:
         existing = styles.get(wid, {})

@@ -1,10 +1,12 @@
 const DEFAULTS = {
   scale: 1,
-  opacity: 0.44,
-  blur: 14,
+  titleScale: 1,
+  unitScale: 1,
+  opacity: 0.45,
+  blur: 10,
   radius: 16,
-  accent: "#38bdf8",
-  text: "#f8fafc",
+  accent: "#f6c945",
+  text: "#f6c945",
   title: "",
   showIcon: true,
   showBadge: true,
@@ -38,6 +40,8 @@ function currentFormValues() {
     w: Number(el("inp-w").value),
     h: Number(el("inp-h").value),
     scale: Number(el("inp-scale").value),
+    titleScale: Number(el("inp-titleScale").value),
+    unitScale: Number(el("inp-unitScale").value),
     opacity: Number(el("inp-opacity").value),
     blur: Number(el("inp-blur").value),
     radius: Number(el("inp-radius").value),
@@ -55,6 +59,8 @@ function syncLabelsAndPreview() {
   el("lbl-w").textContent = v.w;
   el("lbl-h").textContent = v.h;
   el("lbl-scale").textContent = `${v.scale.toFixed(2)}×`;
+  el("lbl-titleScale").textContent = `${v.titleScale.toFixed(2)}×`;
+  el("lbl-unitScale").textContent = `${v.unitScale.toFixed(2)}×`;
   el("lbl-opacity").textContent = v.opacity.toFixed(2);
   el("lbl-blur").textContent = v.blur;
   el("lbl-radius").textContent = v.radius;
@@ -89,6 +95,8 @@ function loadWidgetIntoForm(w) {
   el("inp-w").value = w.w;
   el("inp-h").value = w.h;
   el("inp-scale").value = st.scale;
+  el("inp-titleScale").value = st.titleScale;
+  el("inp-unitScale").value = st.unitScale;
   el("inp-opacity").value = st.opacity;
   el("inp-blur").value = st.blur;
   el("inp-radius").value = st.radius;
@@ -210,6 +218,8 @@ for (const id of [
   "inp-w",
   "inp-h",
   "inp-scale",
+  "inp-titleScale",
+  "inp-unitScale",
   "inp-opacity",
   "inp-blur",
   "inp-radius",

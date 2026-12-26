@@ -31,6 +31,10 @@ function applyStyle(style = {}) {
   else r.removeProperty("--glass-radius");
   if (widgetStyle.scale !== undefined) r.setProperty("--scale", String(widgetStyle.scale));
   else r.removeProperty("--scale");
+  if (widgetStyle.titleScale !== undefined) r.setProperty("--title-scale", String(widgetStyle.titleScale));
+  else r.removeProperty("--title-scale");
+  if (widgetStyle.unitScale !== undefined) r.setProperty("--unit-scale", String(widgetStyle.unitScale));
+  else r.removeProperty("--unit-scale");
   if (widgetStyle.accent) r.setProperty("--accent", widgetStyle.accent);
   else r.removeProperty("--accent");
   if (widgetStyle.text) r.setProperty("--text", widgetStyle.text);

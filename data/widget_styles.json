@@ -6,11 +6,13 @@
     "opacity": 0.45,
     "blur": 10,
     "radius": 16,
-    "accent": "#38bdf8",
-    "text": "#f8fafc",
+    "accent": "#f6c945",
+    "text": "#f6c945",
     "title": "",
     "showIcon": true,
-    "showBadge": true
+    "showBadge": true,
+    "titleScale": 1.0,
+    "unitScale": 1.0
   },
   "tank1": {
     "w": 310,
@@ -19,11 +21,13 @@
     "opacity": 0.45,
     "blur": 10,
     "radius": 16,
-    "accent": "#38bdf8",
-    "text": "#f8fafc",
+    "accent": "#f6c945",
+    "text": "#f6c945",
     "title": "",
     "showIcon": true,
-    "showBadge": true
+    "showBadge": true,
+    "titleScale": 1.0,
+    "unitScale": 1.0
   },
   "tank3": {
     "w": 310,
@@ -32,11 +36,13 @@
     "opacity": 0.45,
     "blur": 10,
     "radius": 16,
-    "accent": "#38bdf8",
-    "text": "#f8fafc",
+    "accent": "#f6c945",
+    "text": "#f6c945",
     "title": "",
     "showIcon": true,
-    "showBadge": true
+    "showBadge": true,
+    "titleScale": 1.0,
+    "unitScale": 1.0
   },
   "tank2": {
     "w": 310,
@@ -45,11 +51,13 @@
     "opacity": 0.45,
     "blur": 10,
     "radius": 16,
-    "accent": "#38bdf8",
-    "text": "#f8fafc",
+    "accent": "#f6c945",
+    "text": "#f6c945",
     "title": "",
     "showIcon": true,
-    "showBadge": true
+    "showBadge": true,
+    "titleScale": 1.0,
+    "unitScale": 1.0
   },
   "turbidity1": {
     "w": 360,
@@ -58,11 +66,13 @@
     "opacity": 0.45,
     "blur": 10,
     "radius": 16,
-    "accent": "#38bdf8",
-    "text": "#f8fafc",
+    "accent": "#f6c945",
+    "text": "#f6c945",
     "title": "",
     "showIcon": true,
-    "showBadge": true
+    "showBadge": true,
+    "titleScale": 1.0,
+    "unitScale": 1.0
   },
   "valve": {
     "w": 320,
@@ -71,11 +81,13 @@
     "opacity": 0.45,
     "blur": 10,
     "radius": 16,
-    "accent": "#38bdf8",
-    "text": "#f8fafc",
+    "accent": "#f6c945",
+    "text": "#f6c945",
     "title": "",
     "showIcon": true,
-    "showBadge": true
+    "showBadge": true,
+    "titleScale": 1.0,
+    "unitScale": 1.0
   },
   "motor2": {
     "w": 320,
@@ -84,23 +96,27 @@
     "opacity": 0.45,
     "blur": 10,
     "radius": 16,
-    "accent": "#38bdf8",
-    "text": "#f8fafc",
+    "accent": "#f6c945",
+    "text": "#f6c945",
     "title": "",
     "showIcon": true,
-    "showBadge": true
+    "showBadge": true,
+    "titleScale": 1.0,
+    "unitScale": 1.0
   },
   "flow": {
     "scale": 1.0,
     "opacity": 0.45,
     "blur": 10,
     "radius": 16,
-    "accent": "#38bdf8",
-    "text": "#f8fafc",
+    "accent": "#f6c945",
+    "text": "#f6c945",
     "showIcon": true,
     "showBadge": true,
     "w": 320,
-    "h": 80
+    "h": 80,
+    "titleScale": 1.0,
+    "unitScale": 1.0
   },
   "ph3": {
     "w": 250,
@@ -109,11 +125,13 @@
     "opacity": 0.45,
     "blur": 10,
     "radius": 16,
-    "accent": "#38bdf8",
-    "text": "#f8fafc",
+    "accent": "#f6c945",
+    "text": "#f6c945",
     "title": "",
     "showIcon": true,
-    "showBadge": true
+    "showBadge": true,
+    "titleScale": 1.0,
+    "unitScale": 1.0
   },
   "ph2": {
     "w": 250,
@@ -122,11 +140,13 @@
     "opacity": 0.45,
     "blur": 10,
     "radius": 16,
-    "accent": "#38bdf8",
-    "text": "#f8fafc",
+    "accent": "#f6c945",
+    "text": "#f6c945",
     "title": "",
     "showIcon": true,
-    "showBadge": true
+    "showBadge": true,
+    "titleScale": 1.0,
+    "unitScale": 1.0
   },
   "pressure": {
     "w": 340,
@@ -135,21 +155,25 @@
     "opacity": 0.45,
     "blur": 10,
     "radius": 16,
-    "accent": "#38bdf8",
-    "text": "#f8fafc",
+    "accent": "#f6c945",
+    "text": "#f6c945",
     "title": "",
     "showIcon": true,
-    "showBadge": true
+    "showBadge": true,
+    "titleScale": 1.0,
+    "unitScale": 1.0
   },
   "status": {
     "scale": 1.4,
     "opacity": 0.45,
     "blur": 10,
     "radius": 16,
-    "accent": "#38bdf8",
-    "text": "#f8fafc",
+    "accent": "#f6c945",
+    "text": "#f6c945",
     "showIcon": true,
-    "showBadge": true
+    "showBadge": true,
+    "titleScale": 1.0,
+    "unitScale": 1.0
   },
   "tank4": {
     "w": 310,
@@ -158,11 +182,13 @@
     "opacity": 0.45,
     "blur": 10,
     "radius": 16,
-    "accent": "#38bdf8",
-    "text": "#f8fafc",
+    "accent": "#f6c945",
+    "text": "#f6c945",
     "title": "",
     "showIcon": true,
-    "showBadge": true
+    "showBadge": true,
+    "titleScale": 1.0,
+    "unitScale": 1.0
   },
   "turbidity3": {
     "w": 360,
@@ -171,11 +197,13 @@
     "opacity": 0.45,
     "blur": 10,
     "radius": 16,
-    "accent": "#38bdf8",
-    "text": "#f8fafc",
+    "accent": "#f6c945",
+    "text": "#f6c945",
     "title": "",
     "showIcon": true,
-    "showBadge": true
+    "showBadge": true,
+    "titleScale": 1.0,
+    "unitScale": 1.0
   },
   "motor3": {
     "w": 320,
@@ -184,11 +212,13 @@
     "opacity": 0.45,
     "blur": 10,
     "radius": 16,
-    "accent": "#38bdf8",
-    "text": "#f8fafc",
+    "accent": "#f6c945",
+    "text": "#f6c945",
     "title": "",
     "showIcon": true,
-    "showBadge": true
+    "showBadge": true,
+    "titleScale": 1.0,
+    "unitScale": 1.0
   },
   "agitator": {
     "w": 320,
@@ -197,11 +227,13 @@
     "opacity": 0.45,
     "blur": 10,
     "radius": 16,
-    "accent": "#38bdf8",
-    "text": "#f8fafc",
+    "accent": "#f6c945",
+    "text": "#f6c945",
     "title": "",
     "showIcon": true,
-    "showBadge": true
+    "showBadge": true,
+    "titleScale": 1.0,
+    "unitScale": 1.0
   },
   "motor1": {
     "w": 320,
@@ -210,11 +242,13 @@
     "opacity": 0.45,
     "blur": 10,
     "radius": 16,
-    "accent": "#38bdf8",
-    "text": "#f8fafc",
+    "accent": "#f6c945",
+    "text": "#f6c945",
     "title": "",
     "showIcon": true,
-    "showBadge": true
+    "showBadge": true,
+    "titleScale": 1.0,
+    "unitScale": 1.0
   },
   "ph1": {
     "w": 250,
@@ -223,11 +257,13 @@
     "opacity": 0.45,
     "blur": 10,
     "radius": 16,
-    "accent": "#38bdf8",
-    "text": "#f8fafc",
+    "accent": "#f6c945",
+    "text": "#f6c945",
     "title": "",
     "showIcon": true,
-    "showBadge": true
+    "showBadge": true,
+    "titleScale": 1.0,
+    "unitScale": 1.0
   },
   "turbidity2": {
     "w": 360,
@@ -236,10 +272,12 @@
     "opacity": 0.45,
     "blur": 10,
     "radius": 16,
-    "accent": "#38bdf8",
-    "text": "#f8fafc",
+    "accent": "#f6c945",
+    "text": "#f6c945",
     "title": "",
     "showIcon": true,
-    "showBadge": true
+    "showBadge": true,
+    "titleScale": 1.0,
+    "unitScale": 1.0
   }
 }
