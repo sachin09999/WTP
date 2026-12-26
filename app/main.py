@@ -126,7 +126,7 @@ ALLOWED_WIDGETS = [
     {"id": "turbidity3", "group": "Water Quality", "label": "Turbidity Tank 3", "w": 360, "h": 80, "flag": "enable_turbidity3"},
     {"id": "flow", "group": "Process", "label": "Flow Rate", "w": 320, "h": 80},
     {"id": "pressure", "group": "Process", "label": "Pressure", "w": 340, "h": 80},
-    {"id": "vibration", "group": "Health", "label": "Vibration", "w": 270, "h": 168},
+    {"id": "vibration", "group": "Health", "label": "Pump Vibration", "w": 270, "h": 168},
     {"id": "status", "group": "System", "label": "Connection Status", "w": 380, "h": 54},
 ]
 WIDGET_IDS = {w["id"] for w in ALLOWED_WIDGETS}

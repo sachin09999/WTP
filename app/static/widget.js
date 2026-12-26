@@ -255,7 +255,7 @@ function render(snap) {
       html = `
         <div class="w-card">
           <div class="w-head">
-            ${iconHead("vibration", "Vibration")}
+            ${iconHead("vibration", "Pump Vibration")}
           </div>
           <div class="w-tank-rows">
             <div class="w-tank-line">
