@@ -213,7 +213,7 @@ function render(snap) {
       html = renderControl("motor", "Alum Pump", "DOSING", "motor3", c?.motor3, "ON", true, "OFF", false);
       break;
     case "agitator":
-      html = renderControl("agitator", "Agitator 1", "MIXING", "agitator", a?.motor, "ON", true, "OFF", false);
+      html = renderControl("agitator", "Agitator", "MIXING", "agitator", a?.motor, "ON", true, "OFF", false);
       break;
     case "valve":
       html = renderControl("valve", "Sludge Pump", "DISCHARGE", "valve", c?.valve, "ON", "open", "OFF", "close", "valve");
