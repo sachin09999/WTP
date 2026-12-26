@@ -200,10 +200,10 @@ function render(snap) {
   let html = "";
   switch (widgetId) {
     case "motor1":
-      html = renderControl("motor", "Pump 1", "TANK 1 → 2", "motor1", c ? c.motor1 : s?.motor1, "ON", true, "OFF", false);
+      html = renderControl("motor", "Transfer Pump", "TANK 1 → 2", "motor1", c ? c.motor1 : s?.motor1, "ON", true, "OFF", false);
       break;
     case "motor2":
-      html = renderControl("motor", "Pump 2", "TANK 3 → 4", "motor2", c ? c.motor2 : s?.motor2, "ON", true, "OFF", false);
+      html = renderControl("motor", "Transfer Pump", "TANK 3 → 4", "motor2", c ? c.motor2 : s?.motor2, "ON", true, "OFF", false);
       break;
     case "motor3":
       html = renderControl("motor", "Alum Pump", "DOSING", "motor3", c?.motor3, "ON", true, "OFF", false);
