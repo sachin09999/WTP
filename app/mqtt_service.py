@@ -84,6 +84,40 @@ class WTPMqttService:
         except Exception:
             pass
 
+    def switch_settings(self, new_settings: Settings) -> None:
+        old_topics = [
+            self.settings.topic_sensors,
+            self.settings.topic_controller_status,
+            self.settings.topic_agitator_status,
+        ]
+        self.settings = new_settings
+        with self._lock:
+            self._state = {
+                "sensors": None,
+                "sensors_updated_at": None,
+                "controller": None,
+                "controller_updated_at": None,
+                "agitator": None,
+                "agitator_updated_at": None,
+                "last_action": None,
+            }
+            is_connected = self._connected
+
+        if is_connected:
+            try:
+                self._client.unsubscribe(old_topics)
+            except Exception:
+                pass
+            new_topics = [
+                (new_settings.topic_sensors, 1),
+                (new_settings.topic_controller_status, 1),
+                (new_settings.topic_agitator_status, 1),
+            ]
+            self._client.subscribe(new_topics)
+            logger.info("Switched site to %s; subscribed to %s", new_settings.site_id, [t[0] for t in new_topics])
+
+        self._notify()
+
     def _on_connect(self, client, userdata, flags, reason_code, properties) -> None:
         ok = not reason_code.is_failure
         with self._lock:

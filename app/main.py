@@ -10,7 +10,7 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from app.config import settings
+from app.config import load_settings, save_site_override, settings
 from app.mqtt_service import WTPMqttService
 
 logging.basicConfig(
@@ -76,6 +76,36 @@ app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 
 class ControlRequest(BaseModel):
     state: Any
+
+
+class SiteSwitchRequest(BaseModel):
+    site_id: str
+
+
+@app.get("/api/site")
+async def get_site():
+    return {
+        "site_id": settings.site_id,
+        "site_name": settings.site_name,
+        "topic_sensors": settings.topic_sensors,
+    }
+
+
+@app.post("/api/site")
+async def switch_site(req: SiteSwitchRequest):
+    global settings
+    raw = req.site_id.strip().lower()
+    if raw not in ("saudi", "uae", "wafi", "dubai"):
+        raise HTTPException(status_code=400, detail="site_id must be 'saudi' or 'uae'")
+    norm = save_site_override(raw)
+    settings = load_settings(norm)
+    mqtt_service.switch_settings(settings)
+    return {
+        "ok": True,
+        "site_id": settings.site_id,
+        "site_name": settings.site_name,
+        "topic_sensors": settings.topic_sensors,
+    }
 
 
 ALLOWED_WIDGETS = [

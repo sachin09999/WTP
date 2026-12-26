@@ -8,7 +8,7 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-COPY saudi_collector.py .
+COPY saudi_collector.py uae_collector.py ./
 
 CMD ["python", "saudi_collector.py"]
 

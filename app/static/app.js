@@ -22,9 +22,28 @@ function copyText(text, label) {
   navigator.clipboard.writeText(text).then(() => toast(`Copied ${label}`));
 }
 
+async function switchSite(siteId) {
+  try {
+    const res = await fetch("/api/site", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ site_id: siteId }),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.detail || "Failed");
+    toast(`Switched to ${data.site_name}`);
+    await init();
+  } catch (err) {
+    toast(`Error: ${err.message}`);
+  }
+}
+
 async function init() {
   const res = await fetch("/api/widgets");
   const data = await res.json();
+
+  document.getElementById("btn-site-saudi").classList.toggle("active", data.site_id === "saudi");
+  document.getElementById("btn-site-uae").classList.toggle("active", data.site_id === "uae");
 
   document.getElementById("site-name").textContent = `${data.site_name} — Transparent Widgets`;
   document.getElementById("site-meta").textContent =

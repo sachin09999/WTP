@@ -29,3 +29,18 @@ services:
     profiles:
       - saudi-collector
 
+  # Auto-starting UAE / Wafi Modbus sensor collector (runs on boot with restart: unless-stopped).
+  # Enable on UAE mini PC with: sudo docker compose --profile uae-collector up -d --build
+  wtp-uae-collector:
+    build: ./collector
+    container_name: wtp_uae_collector
+    restart: unless-stopped
+    privileged: true
+    env_file:
+      - .env
+    volumes:
+      - /dev:/dev
+    command: ["python", "uae_collector.py"]
+    profiles:
+      - uae-collector
+

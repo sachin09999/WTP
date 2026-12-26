@@ -14,6 +14,10 @@
         <p class="subtitle" id="site-meta">Loading widgets...</p>
       </div>
       <div class="hub-actions">
+        <div class="site-switch" role="group" aria-label="Switch site">
+          <button class="toggle-btn" id="btn-site-saudi" onclick="switchSite('saudi')">Saudi</button>
+          <button class="toggle-btn" id="btn-site-uae" onclick="switchSite('uae')">UAE (Wafi)</button>
+        </div>
         <a class="toggle-btn active" href="/editor" style="text-decoration:none;">Edit Widgets</a>
         <button class="toggle-btn active" id="btn-bg-scene" onclick="setBackdrop('scene')">Scene BG</button>
         <button class="toggle-btn" id="btn-bg-check" onclick="setBackdrop('check')">Transparency Grid</button>

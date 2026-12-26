@@ -128,9 +128,26 @@ function renderList() {
   }
 }
 
+async function switchSite(siteId) {
+  const res = await fetch("/api/site", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ site_id: siteId }),
+  });
+  if (res.ok) {
+    const data = await res.json();
+    toast(`Switched to ${data.site_name}`);
+    await fetchWidgets(selected ? selected.id : null);
+  } else {
+    toast("Site switch failed");
+  }
+}
+
 async function fetchWidgets(keepSelectedId = null) {
   const res = await fetch("/api/widgets");
   const data = await res.json();
+  el("site-saudi").classList.toggle("active", data.site_id === "saudi");
+  el("site-uae").classList.toggle("active", data.site_id === "uae");
   widgets = data.widgets;
   const pick =
     widgets.find((w) => w.id === keepSelectedId) ||
