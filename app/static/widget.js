@@ -252,7 +252,6 @@ function render(snap) {
         <div class="w-card">
           <div class="w-head">
             ${iconHead("vibration", "Vibration")}
-            <span class="w-badge ${s ? "on" : ""}">${s ? "LIVE" : "--"}</span>
           </div>
           <div class="w-tank-rows">
             <div class="w-tank-line">
