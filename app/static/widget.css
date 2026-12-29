@@ -114,8 +114,8 @@ body {
   font-size: 1.75rem;
   font-weight: 800;
   line-height: 1;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
+  letter-spacing: 0.01em;
+  text-transform: none;
   color: var(--muted);
   white-space: nowrap;
   text-shadow: 0 1px 6px rgba(0, 0, 0, 0.45);
@@ -309,8 +309,8 @@ body {
 .w-ctrl-title {
   font-size: 0.98rem;
   font-weight: 800;
-  letter-spacing: 0.03em;
-  text-transform: uppercase;
+  letter-spacing: 0.01em;
+  text-transform: none;
   color: var(--text);
   white-space: nowrap;
   overflow: hidden;
@@ -321,8 +321,8 @@ body {
 .w-ctrl-sub {
   font-size: 0.72rem;
   font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  text-transform: none;
   color: var(--muted);
   opacity: 0.68;
   white-space: nowrap;
