@@ -7,6 +7,7 @@ const widgetId = decodeURIComponent(location.pathname.split("/").filter(Boolean)
 const root = document.getElementById("widget-root");
 let lastSnap = null;
 let widgetStyle = {};
+const optimisticState = {};
 
 const ICONS = {
   motor: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 10h2v7H5z"/><path d="M7 11h10a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2H7"/><path d="M10 11v6M13 11v6M16 11v6"/><path d="M11 8h4v3h-4z"/><path d="M12 6h2v2h-2z"/><path d="M9 17l-1 3h10l-1-3"/></svg>`,
@@ -79,6 +80,10 @@ function valveBadge(val) {
 }
 
 async function sendCtrl(target, state) {
+  // Instant UI feedback — no waiting for ESP32 status heartbeat.
+  optimisticState[target] = { value: state, until: Date.now() + 6000 };
+  render(lastSnap);
+
   try {
     const res = await fetch(`/api/control/${target}`, {
       method: "POST",
@@ -88,22 +93,28 @@ async function sendCtrl(target, state) {
     const data = await res.json();
     if (!res.ok) throw new Error(data.detail || "Failed");
   } catch (e) {
+    delete optimisticState[target];
+    render(lastSnap);
     console.error("Control failed:", e.message);
   }
 }
 
 function renderControl(iconKey, title, subtitle, target, stateVal, onLabel, onVal, offLabel, offVal, mode = "bool") {
+  const opt = optimisticState[target];
+  const effectiveVal = opt && Date.now() < opt.until ? opt.value : stateVal;
+
   let isOn = false;
   let isOff = false;
   let isIdle = false;
 
   if (mode === "valve") {
-    const v = stateVal ? String(stateVal).toLowerCase() : "";
-    isOn = v === "open";
-    isOff = v === "close" || v === "closed";
+    const v = effectiveVal ? String(effectiveVal).toLowerCase() : "";
+    // Never show "OPENING"/"CLOSING" transition text — snap directly to OPEN / CLOSE.
+    isOn = v === "open" || v === "opening";
+    isOff = v === "close" || v === "closed" || v === "closing";
     isIdle = !!v && !isOn && !isOff;
-  } else if (stateVal !== null && stateVal !== undefined) {
-    isOn = Boolean(stateVal);
+  } else if (effectiveVal !== null && effectiveVal !== undefined) {
+    isOn = Boolean(effectiveVal);
     isOff = !isOn;
   }
 
@@ -112,7 +123,7 @@ function renderControl(iconKey, title, subtitle, target, stateVal, onLabel, onVa
   const cardState = isOn ? "is-on" : isOff ? "is-off" : isIdle ? "is-idle" : "";
   const displayTitle = widgetStyle.title ? widgetStyle.title : title;
   const svg = ICONS[iconKey] || "";
-  const stateLabel = isOn ? onLabel : isOff ? offLabel : isIdle ? String(stateVal).toUpperCase() : "OFF";
+  const stateLabel = isOn ? onLabel : isOff ? offLabel : isIdle ? String(effectiveVal).toUpperCase() : offLabel;
 
   return `
     <div class="w-card ctrl-card ${cardState}">
@@ -216,7 +227,7 @@ function render(snap) {
       html = renderControl("agitator", "Agitator", "MIXING", "agitator", a?.motor, "ON", true, "OFF", false);
       break;
     case "valve":
-      html = renderControl("valve", "Sludge Pump", "DISCHARGE", "valve", c?.valve, "ON", "open", "OFF", "close", "valve");
+      html = renderControl("valve", "Valve", "DISCHARGE", "valve", c?.valve, "OPEN", "open", "CLOSE", "close", "valve");
       break;
     case "tank1":
     case "tank2":

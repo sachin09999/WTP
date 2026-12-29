@@ -113,7 +113,7 @@ ALLOWED_WIDGETS = [
     {"id": "motor2", "group": "Controls", "label": "Transfer Pump 2 (Tank 3 → 4)", "w": 320, "h": 88},
     {"id": "agitator", "group": "Controls", "label": "Agitator", "w": 320, "h": 88},
     {"id": "motor3", "group": "Controls", "label": "Alum Pump", "w": 320, "h": 88, "flag": "enable_motor3"},
-    {"id": "valve", "group": "Controls", "label": "Sludge Pump", "w": 320, "h": 88, "flag": "enable_valve"},
+    {"id": "valve", "group": "Controls", "label": "Valve", "w": 320, "h": 88, "flag": "enable_valve"},
     {"id": "tank1", "group": "Tanks", "label": "Raw Water Tank", "w": 310, "h": 154},
     {"id": "tank2", "group": "Tanks", "label": "Coagulation Tank", "w": 310, "h": 154},
     {"id": "tank3", "group": "Tanks", "label": "Filtered Water Tank", "w": 310, "h": 154},
